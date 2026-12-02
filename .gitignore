@@ -1,0 +1,11 @@
+/DeskCat.exe
+
+# Local credentials and pet-library data
+.env
+.env.*
+!.env.example
+/library.xml
+/*-poses-v1.png
+
+# Personal image-generation prompts
+/*-imagegen-prompt.txt
