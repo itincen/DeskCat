@@ -236,9 +236,11 @@ namespace PocketCat
                 root.SetAttributeValue("x", X.Value);
                 root.SetAttributeValue("y", Y.Value);
             }
+            string endpointForDisk = ImageProvider == "custom" &&
+                !ImageService.CanRememberCustomEndpoint(ImageProtocol, ImageEndpoint, ImageModel) ? "" : ImageEndpoint;
             root.Add(new XElement("imageService",
                 new XAttribute("provider", ImageProvider), new XAttribute("protocol", ImageProtocol),
-                new XAttribute("endpoint", ImageEndpoint), new XAttribute("model", ImageModel)));
+                new XAttribute("endpoint", endpointForDisk), new XAttribute("model", ImageModel)));
             foreach (Cat cat in Cats)
             {
                 root.Add(new XElement("cat",

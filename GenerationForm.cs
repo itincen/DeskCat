@@ -261,6 +261,33 @@ namespace PocketCat
             return "";
         }
 
+        private static bool ContainsKey(string value, string apiKey)
+        {
+            string decoded = Uri.UnescapeDataString(value);
+            if (apiKey.Length >= 8)
+                return value.IndexOf(apiKey, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    decoded.IndexOf(apiKey, StringComparison.OrdinalIgnoreCase) >= 0;
+            if (String.Equals(decoded, apiKey, StringComparison.OrdinalIgnoreCase)) return true;
+            foreach (string part in decoded.Split('/', '?', '&', '=', ':', '.', '@'))
+                if (String.Equals(part, apiKey, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        private bool SettingsContainKey(ImageService service, string inputKey)
+        {
+            string enteredAddress = endpoint.Text.Trim();
+            string resolvedAddress = service.Endpoint.AbsoluteUri;
+            if (inputKey.Length != 0 && (ContainsKey(service.Model, inputKey) ||
+                ContainsKey(enteredAddress, inputKey) || ContainsKey(resolvedAddress, inputKey)))
+                return true;
+            foreach (string knownKey in sessionKeys.Values)
+                if (knownKey.Length != 0 && !String.Equals(knownKey, inputKey, StringComparison.Ordinal) &&
+                    (ContainsKey(service.Model, knownKey) || ContainsKey(enteredAddress, knownKey) ||
+                    ContainsKey(resolvedAddress, knownKey)))
+                    return true;
+            return false;
+        }
+
         private void SetEditable(bool enabled)
         {
             provider.Enabled = endpoint.Enabled = model.Enabled = key.Enabled = enabled;
@@ -286,6 +313,12 @@ namespace PocketCat
             }
             string apiKey = key.Text.Trim();
             if (service.Provider != "custom" && apiKey.Length == 0) return;
+            if (SettingsContainKey(service, apiKey))
+            {
+                status.Text = "请在密钥框中填写 API 密钥，并从接口地址或模型名中移除密钥。";
+                body.ScrollControlIntoView(status);
+                return;
+            }
 
             var job = new CancellationTokenSource();
             CancellationToken token = job.Token;

@@ -77,5 +77,27 @@ namespace PocketCat
             error = null;
             return true;
         }
+
+        public static bool CanRememberCustomEndpoint(string protocol, string endpoint, string model)
+        {
+            string original = (endpoint ?? "").Trim();
+            ImageService service;
+            string error;
+            if (original.IndexOfAny(new[] { '?', '#' }) >= 0 ||
+                !TryCreate("custom", protocol, original, model, out service, out error))
+                return false;
+
+            int authority = original.IndexOf("://", StringComparison.Ordinal);
+            if (authority < 0) return false;
+            int pathStart = original.IndexOf('/', authority + 3);
+            if (pathStart < 0) return false;
+            // Match the entered path so URI normalization cannot hide extra segments.
+            string path = original.Substring(pathStart);
+            if (!service.IsGemini) return path == "/v1/images/edits";
+            const string prefix = "/v1beta/models/";
+            const string suffix = ":generateContent";
+            return path == prefix + "{model}" + suffix ||
+                path == prefix + Uri.EscapeDataString(service.Model) + suffix;
+        }
     }
 }
